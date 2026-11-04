@@ -442,6 +442,24 @@ class TestClaudeRunnerExecute:
             "/c",
         )
 
+    def test_execute_uses_model_given_to_i2code_model(self, mocker):
+        mock_model = mocker.patch(
+            "i2code.implement.claude_runner.model", return_value="opus",
+        )
+        mock_run = _patch_interactive_run(mocker)
+
+        runner = ClaudeRunner(interactive=True)
+        command = ClaudeCodeCommand(prompt="p", cwd="/c", interactive=True)
+
+        runner.execute(command)
+
+        mock_model.assert_called_once()
+        _assert_argv_and_cwd(
+            mock_run,
+            ["claude", "--model", "opus", "--", "p"],
+            "/c",
+        )
+
     @pytest.mark.parametrize(
         "add_dirs,expected_dir_args",
         [

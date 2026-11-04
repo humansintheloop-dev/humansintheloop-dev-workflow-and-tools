@@ -15,6 +15,7 @@ from typing import Any, Dict, Iterator, List, Optional, Tuple
 
 from i2code.claude.added_dirs import added_dirs
 from i2code.claude.erm import erm_root
+from i2code.claude.model import model
 from i2code.implement.managed_subprocess import ManagedSubprocess
 
 
@@ -297,6 +298,12 @@ def _erm_args() -> List[str]:
     return ["--add-dir", root, "--permission-mode", "auto"]
 
 
+def _model_args() -> List[str]:
+    """Arguments `i2code --model` adds."""
+    model_name = model()
+    return ["--model", model_name] if model_name else []
+
+
 def _positional_prompt_after_end_of_options(prompt: str) -> List[str]:
     """Guard a positional prompt from variadic options such as --allowedTools.
 
@@ -351,6 +358,8 @@ class ClaudeRunner:
             argv += ["--add-dir", directory]
 
         argv += _erm_args()
+
+        argv += _model_args()
 
         argv += list(command.extra_args)
 

@@ -409,56 +409,55 @@ class TestClaudeRunnerExecute:
 
         _assert_argv_and_cwd(mock_run, ["claude", "--session-id", "newid", "--", "p"], "/c")
 
-    def test_execute_adds_erm_root_directory(self, mocker, monkeypatch):
+    @pytest.mark.parametrize(
+        "explicit_permission_mode,expected_permission_mode",
+        [(None, "auto"), ("plan", "plan")],
+        ids=["erm-auto-mode", "permission-mode-overrides-erm"],
+    )
+    def test_execute_adds_erm_root_directory(
+        self, mocker, monkeypatch, explicit_permission_mode, expected_permission_mode,
+    ):
         monkeypatch.setenv(ERM_ROOT_ENV, "/workspace")
-        mock_run = _patch_interactive_run(mocker)
-
-        runner = ClaudeRunner(interactive=True)
-        command = ClaudeCodeCommand(prompt="p", cwd="/c", interactive=True)
-
-        runner.execute(command)
-
-        _assert_argv_and_cwd(
-            mock_run,
-            ["claude", "--add-dir", "/workspace", "--permission-mode", "auto", "--", "p"],
-            "/c",
-        )
-
-    def test_execute_adds_directories_given_to_i2code_add_dir(self, mocker):
-        mock_added_dirs = mocker.patch(
-            "i2code.implement.claude_runner.added_dirs", return_value=["/d1", "/d2"],
+        mock_permission_mode = mocker.patch(
+            "i2code.implement.claude_runner.permission_mode",
+            return_value=explicit_permission_mode,
         )
         mock_run = _patch_interactive_run(mocker)
 
-        runner = ClaudeRunner(interactive=True)
-        command = ClaudeCodeCommand(prompt="p", cwd="/c", interactive=True)
+        ClaudeRunner(interactive=True).execute(
+            ClaudeCodeCommand(prompt="p", cwd="/c", interactive=True),
+        )
 
-        runner.execute(command)
-
-        mock_added_dirs.assert_called_once()
+        mock_permission_mode.assert_called()
         _assert_argv_and_cwd(
             mock_run,
-            ["claude", "--add-dir", "/d1", "--add-dir", "/d2", "--", "p"],
+            ["claude", "--add-dir", "/workspace",
+             "--permission-mode", expected_permission_mode, "--", "p"],
             "/c",
         )
 
-    def test_execute_uses_model_given_to_i2code_model(self, mocker):
-        mock_model = mocker.patch(
-            "i2code.implement.claude_runner.model", return_value="opus",
+    @pytest.mark.parametrize(
+        "i2code_setting,value,expected_args",
+        [
+            ("added_dirs", ["/d1", "/d2"], ["--add-dir", "/d1", "--add-dir", "/d2"]),
+            ("model", "opus", ["--model", "opus"]),
+            ("permission_mode", "plan", ["--permission-mode", "plan"]),
+        ],
+    )
+    def test_execute_passes_i2code_global_option_to_claude(
+        self, mocker, i2code_setting, value, expected_args,
+    ):
+        mock_setting = mocker.patch(
+            f"i2code.implement.claude_runner.{i2code_setting}", return_value=value,
         )
         mock_run = _patch_interactive_run(mocker)
 
-        runner = ClaudeRunner(interactive=True)
-        command = ClaudeCodeCommand(prompt="p", cwd="/c", interactive=True)
-
-        runner.execute(command)
-
-        mock_model.assert_called_once()
-        _assert_argv_and_cwd(
-            mock_run,
-            ["claude", "--model", "opus", "--", "p"],
-            "/c",
+        ClaudeRunner(interactive=True).execute(
+            ClaudeCodeCommand(prompt="p", cwd="/c", interactive=True),
         )
+
+        mock_setting.assert_called()
+        _assert_argv_and_cwd(mock_run, ["claude", *expected_args, "--", "p"], "/c")
 
     @pytest.mark.parametrize(
         "add_dirs,expected_dir_args",

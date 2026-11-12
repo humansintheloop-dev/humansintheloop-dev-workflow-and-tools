@@ -16,6 +16,7 @@ from typing import Any, Dict, Iterator, List, Optional, Tuple
 from i2code.claude.added_dirs import added_dirs
 from i2code.claude.erm import erm_root
 from i2code.claude.model import model
+from i2code.claude.permission_mode import permission_mode
 from i2code.implement.managed_subprocess import ManagedSubprocess
 
 
@@ -291,11 +292,25 @@ def print_task_failure_diagnostics(
 
 
 def _erm_args() -> List[str]:
-    """Arguments `i2code --erm` adds: access to the ERM root, in auto permission mode."""
+    """Arguments `i2code --erm` adds: access to the ERM root."""
     root = erm_root()
     if root is None:
         return []
-    return ["--add-dir", root, "--permission-mode", "auto"]
+    return ["--add-dir", root]
+
+
+def _effective_permission_mode() -> Optional[str]:
+    """The mode `i2code --permission-mode` gives, else auto when `i2code --erm` is used."""
+    explicit_mode = permission_mode()
+    if explicit_mode:
+        return explicit_mode
+    return "auto" if erm_root() is not None else None
+
+
+def _permission_mode_args() -> List[str]:
+    """Arguments `i2code --permission-mode` and `i2code --erm` add."""
+    mode = _effective_permission_mode()
+    return ["--permission-mode", mode] if mode else []
 
 
 def _model_args() -> List[str]:
@@ -358,6 +373,8 @@ class ClaudeRunner:
             argv += ["--add-dir", directory]
 
         argv += _erm_args()
+
+        argv += _permission_mode_args()
 
         argv += _model_args()
 

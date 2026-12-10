@@ -14,7 +14,7 @@ Follow these steps in order:
 1. **Detect the CI system** the project uses (see "Detect CI system" below).
 2. **Phase 0: Watch the build** — poll until the build completes. If it succeeds, you're done.
 3. **Phase 1: Gather evidence** (only if the build failed) — collect the failed job summary, download test artifacts, and read `TEST-*.xml` files for the full stack trace and container logs.
-4. **Phase 2: Analyze evidence** — identify the root cause (not the symptom), determine whether the failure is related to your changes, and fix the root cause.
+4. **Phase 2: Analyze evidence** — identify the command that failed and its environment, then the root cause (not the symptom), determine whether the failure is related to your changes, and fix the root cause.
 5. **Verify the fix** by running the same command that failed in CI.
 
 Phases 0 and 1 have CI-specific commands — see the "GitHub Actions" and "CircleCI" sections below. Phase 2 is CI-agnostic.
@@ -123,6 +123,8 @@ Then fetch that step's output. Use `--condensed` for an AI-friendly filtered vie
 circleci job output get <job-id> --step-num <N> --condensed
 ```
 
+Don't draw conclusions from `circleci job output list <job-id>` without `--json`: it hides the earlier lines of a long step ("… N earlier lines hidden"), so the lines it shows can come from different commands, or from other steps, than they appear to. Fetch the failing step with `circleci job output get --step-num`, and redirect it to a file to search it.
+
 **Step 3: Check parsed test results**
 
 If the job uses `store_test_results`, CircleCI has already parsed them — this may be enough to identify the failing test without downloading anything:
@@ -169,6 +171,16 @@ Grep with pattern="ERROR|Exception|FATAL|Application run failed" path="test-repo
 
 Only after gathering evidence, analyze it systematically.
 
+### Step 0: Identify the command that failed
+
+A failing step often runs a script that runs several commands, sometimes the same command more than once with different settings. For example, a script can run `./gradlew cleanTest build` once, then set `USE_DB_ID=true` and run it again against a fresh stack. Before analyzing or reproducing the failure:
+
+1. Read the script the step runs, and the scripts it calls.
+2. In the step's full output, find which of its commands failed. Count the builds: a `BUILD SUCCESSFUL` followed by a `BUILD FAILED` means the second run failed, not the first.
+3. Note the environment that command ran with, such as the variables the script set before it.
+
+Check whether details of the failure fit that command. For example, an ID that encodes a setting only one of the runs uses tells you which run failed.
+
 ### Step 1: Identify the root cause error
 
 Look past the test framework wrappers. A typical failure chain looks like:
@@ -199,6 +211,7 @@ Read the full chain — the root cause is at the bottom.
 
 - **Don't skip evidence gathering**: Never propose a fix based on the one-line CI summary alone
 - **Don't assume based on recent changes**: Just because you recently modified something doesn't mean it's the cause
+- **Don't assume which run of a command failed**: When a step runs a command more than once, confirm which run failed in the step's full output before reproducing it
 - **Don't confuse file types**: A `FileNotFoundException` for a `.yml` file is different from a missing `.class` file
 - **Don't implement fixes without understanding**: If you can't explain exactly why the fix works, you don't understand the problem
 - **Don't search JAR files or external libraries** when the error is in your project code
@@ -207,7 +220,7 @@ Read the full chain — the root cause is at the bottom.
 
 ## Verification Steps
 
-1. After implementing a fix, run the same command that failed in CI
+1. After implementing a fix, run the same command that failed in CI, with the same environment (see Phase 2, Step 0). The same applies to a reproduction built to investigate a failure: one that runs a different command, or the same command with different settings, can pass without telling you anything about the failure
 2. Verify the specific test or task that failed now passes
 3. If CI fails again with the same error, your fix was wrong — go back to Phase 1
 

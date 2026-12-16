@@ -196,7 +196,7 @@ class TestIsolateModeExecute:
         assert len(setup_calls) == 1
         kwargs = setup_calls[0][1]
         assert kwargs["opts"] is options
-        assert kwargs["idea_directory"] == "/fake/repo-wt-test-feature/docs/features/test-feature"
+        assert kwargs["idea_directory"] == "/fake/repo-wt/repo-wt-test-feature/docs/features/test-feature"
         assert kwargs["branch"] == "idea/test-feature"
 
     def test_interactive_mode_passes_interactive_flag_to_isolarium(self):
@@ -296,7 +296,7 @@ class TestIsolateModeCloneCreator:
         # The worktree repo is a FakeGitRepository returned by ensure_worktree;
         # we verify the subprocess cwd uses the clone path pattern
         _, _, cwd = mode._subprocess_runner.calls[0]
-        assert cwd == "/home/user/project-wt-my-feature-cl-my-feature"
+        assert cwd == "/home/user/project-wt/project-wt-my-feature-cl-my-feature"
 
     def test_subprocess_cwd_is_clone_path(self):
         mode, _, subprocess_runner = _make_mode()

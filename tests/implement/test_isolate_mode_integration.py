@@ -203,7 +203,9 @@ echo '<SUCCESS>'
 def _worktree_path_for(tmpdir, idea_name):
     """Compute the expected worktree path for a given idea."""
     tmpdir_name = os.path.basename(tmpdir)
-    return os.path.join(os.path.dirname(tmpdir), f"{tmpdir_name}-wt-{idea_name}")
+    return os.path.join(
+        os.path.dirname(tmpdir), f"{tmpdir_name}-wt", f"{tmpdir_name}-wt-{idea_name}",
+    )
 
 
 def _clone_path_for(repo_path, idea_name):

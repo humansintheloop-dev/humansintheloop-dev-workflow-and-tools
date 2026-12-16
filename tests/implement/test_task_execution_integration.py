@@ -411,7 +411,7 @@ def github_test_repo_with_simple_plan():
 
         tmpdir_name = os.path.basename(tmpdir)
         worktree_path = os.path.join(
-            os.path.dirname(tmpdir), f"{tmpdir_name}-wt-{idea_name}"
+            os.path.dirname(tmpdir), f"{tmpdir_name}-wt", f"{tmpdir_name}-wt-{idea_name}"
         )
         yield GitHubTestRepo(
             tmpdir=tmpdir,

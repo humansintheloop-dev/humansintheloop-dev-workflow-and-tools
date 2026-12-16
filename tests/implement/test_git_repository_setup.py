@@ -15,7 +15,7 @@ class TestWorktree:
     """Test worktree creation details (naming, settings copy)."""
 
     def test_worktree_naming_pattern(self):
-        """Worktree path should follow ../<repo-name>-wt-<idea-name> pattern."""
+        """Worktree path should follow ../<repo-name>-wt/<repo-name>-wt-<idea-name> pattern."""
 
         with tempfile.TemporaryDirectory() as tmpdir:
             # Create main repo with specific name
@@ -38,7 +38,10 @@ class TestWorktree:
             # Create worktree
             wt_repo = GitRepository(repo, gh_client=FakeGitHubClient()).ensure_worktree("wt-pr-based-development", idea_branch)
 
-            expected_path = os.path.join(tmpdir, "genai-development-workflow-wt-wt-pr-based-development")
+            expected_path = os.path.join(
+                tmpdir, "genai-development-workflow-wt",
+                "genai-development-workflow-wt-wt-pr-based-development",
+            )
             assert wt_repo.working_tree_dir == expected_path
 
     def test_does_not_fail_if_settings_local_json_missing(self):

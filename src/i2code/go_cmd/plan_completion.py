@@ -16,9 +16,6 @@ from i2code.implement.git_repository import GitRepository
 from i2code.implement.idea_project import IdeaProject
 
 
-sibling_path = GitRepository._sibling_path
-
-
 @dataclass
 class ResolverDeps:
     """Injectable IO for `resolve_plan_text` — currently used by the VM branch."""
@@ -46,9 +43,8 @@ def _is_vm_mode(config: dict[str, Any] | None) -> bool:
 
 
 def _read_sibling_plan_text(
-    project: IdeaProject, git_root: str, suffix: str,
+    project: IdeaProject, git_root: str, sibling: str,
 ) -> str:
-    sibling = sibling_path(git_root, suffix, project.name)
     sibling_project = project.worktree_idea_project(sibling, git_root)
     return Path(sibling_project.plan_file).read_text(encoding="utf-8")
 
@@ -131,7 +127,7 @@ def resolve_plan_text(
     """Return the plan file's text for the mode recorded in `config`.
 
     Worktree+PR mode (`trunk=false`, `isolation_type=none`) reads the plan
-    file at `<git-parent>/<repo>-wt-<idea>/<idea-relpath>/<idea>-plan.md`.
+    file at `<git-parent>/<repo>-wt/<repo>-wt-<idea>/<idea-relpath>/<idea>-plan.md`.
     Host clone isolation (`trunk=false`, `isolation_type` in `nono`/`container`)
     reads the host clone sibling at
     `<git-parent>/<repo>-cl-<idea>/<idea-relpath>/<idea>-plan.md`.
@@ -144,9 +140,11 @@ def resolve_plan_text(
     plan file directly.
     """
     if _is_worktree_pr_mode(config):
-        return _read_sibling_plan_text(project, git_root, "wt")
+        worktree = GitRepository._worktree_path(git_root, project.name)
+        return _read_sibling_plan_text(project, git_root, worktree)
     if _is_host_clone_mode(config):
-        return _read_sibling_plan_text(project, git_root, "cl")
+        clone = GitRepository._sibling_path(git_root, "cl", project.name)
+        return _read_sibling_plan_text(project, git_root, clone)
     if _is_vm_mode(config):
         effective = deps if deps is not None else ResolverDeps()
         runner = effective.gh_runner if effective.gh_runner is not None else _default_gh_runner

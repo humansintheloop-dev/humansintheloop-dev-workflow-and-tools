@@ -247,7 +247,7 @@ Sources: `src/i2code/implement/templates/task_execution.j2`, `src/i2code/impleme
 
 i2code creates git worktrees for isolated implementation of ideas, so work-in-progress on one idea doesn't affect the main working tree.
 
-- `GitRepository.ensure_worktree()` creates a worktree at `<repo>-wt-<idea>` and returns a new `GitRepository` wrapping it
+- `GitRepository.ensure_worktree()` creates a worktree at `<repo>-wt/<repo>-wt-<idea>` and returns a new `GitRepository` wrapping it
 - `ProjectSetup.setup_worktree()` copies settings and runs setup scripts in the worktree
 - Claude Code is then invoked with `cwd` set to the worktree directory
 

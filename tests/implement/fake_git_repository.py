@@ -4,6 +4,8 @@ Separated into its own module so tests can import it unambiguously
 regardless of pytest's conftest resolution order.
 """
 
+import os
+
 
 class FakeGitRepository:
     """Test double for GitRepository that returns canned responses.
@@ -83,7 +85,10 @@ class FakeGitRepository:
         self.calls.append(("ensure_worktree", idea_name, branch_name))
         worktree_path = self._worktrees.get(
             idea_name,
-            f"{self._working_tree_dir}-wt-{idea_name}",
+            os.path.join(
+                f"{self._working_tree_dir}-wt",
+                f"{os.path.basename(self._working_tree_dir)}-wt-{idea_name}",
+            ),
         )
         return FakeGitRepository(
             working_tree_dir=worktree_path,

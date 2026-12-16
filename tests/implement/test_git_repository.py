@@ -199,7 +199,7 @@ class TestEnsureWorktree:
             wt_repo = git_repo.ensure_worktree("test-idea", "feature/wt-test")
 
             assert isinstance(wt_repo, GitRepository)
-            expected = os.path.join(parent_dir, "my-repo-wt-test-idea")
+            expected = os.path.join(parent_dir, "my-repo-wt", "my-repo-wt-test-idea")
             assert wt_repo.working_tree_dir == expected
             assert os.path.isdir(wt_repo.working_tree_dir)
 

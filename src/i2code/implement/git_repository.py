@@ -146,6 +146,14 @@ class GitRepository:
         basename = os.path.basename(repo_root)
         return os.path.join(parent_dir, f"{basename}-{suffix}-{idea_name}")
 
+    @staticmethod
+    def _worktree_path(repo_root, idea_name):
+        parent_dir = os.path.dirname(repo_root)
+        basename = os.path.basename(repo_root)
+        return os.path.join(
+            parent_dir, f"{basename}-wt", f"{basename}-wt-{idea_name}",
+        )
+
     def ensure_worktree(self, idea_name, branch_name):
         """Ensure a worktree exists for the given idea and branch.
 
@@ -156,8 +164,8 @@ class GitRepository:
         Returns:
             A new GitRepository wrapping the worktree's Repo.
         """
-        worktree_path = self._sibling_path(
-            self._repo.working_tree_dir, "wt", idea_name,
+        worktree_path = self._worktree_path(
+            self._repo.working_tree_dir, idea_name,
         )
 
         if not os.path.isdir(worktree_path):

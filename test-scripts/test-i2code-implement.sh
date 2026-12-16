@@ -116,7 +116,7 @@ cleanup() {
             local repo_name
             repo_name=$(basename "$CLONE_DIR")
             local worktree_dir
-            worktree_dir="$(dirname "$CLONE_DIR")/${repo_name}-wt-${IDEA_NAME}"
+            worktree_dir="$(dirname "$CLONE_DIR")/${repo_name}-wt/${repo_name}-wt-${IDEA_NAME}"
             if [ -d "$worktree_dir" ]; then
                 log_info "Removing worktree directory: $worktree_dir"
                 rm -rf "$worktree_dir"

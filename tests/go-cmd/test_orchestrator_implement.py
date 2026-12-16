@@ -360,13 +360,17 @@ class TestDisplayImplementConfig:
 def _materialise_worktree_plan(project, plan_text, suffix="wt"):
     """Create a sibling worktree/clone plan layout next to the main repo.
 
-    Builds `<project_root_parent>/<basename>-<suffix>-<name>/<idea-relpath>/<name>-plan.md`
-    populated with `plan_text` and returns the absolute plan-file path.
+    Builds `<project_root_parent>/<basename>-wt/<basename>-wt-<name>/...` for a
+    worktree, or `<project_root_parent>/<basename>-cl-<name>/...` for a clone,
+    with `<idea-relpath>/<name>-plan.md` populated with `plan_text`, and returns
+    the absolute plan-file path.
     """
     project_root = project.project_root
     parent_dir = os.path.dirname(project_root)
     basename = os.path.basename(project_root)
     sibling_root = os.path.join(parent_dir, f"{basename}-{suffix}-{project.name}")
+    if suffix == "wt":
+        sibling_root = os.path.join(parent_dir, f"{basename}-wt", f"{basename}-wt-{project.name}")
     idea_relpath = os.path.relpath(project.directory, project_root)
     sibling_idea_dir = os.path.join(sibling_root, idea_relpath)
     os.makedirs(sibling_idea_dir, exist_ok=True)

@@ -66,9 +66,11 @@ class TestWorktreeCreation:
         repo_name = os.path.basename(tmpdir)
         idea_dir = create_valid_idea_directory(tmpdir, repo)
 
-        # Expected worktree path: ../<repo-name>-wt-<idea-name>
+        # Expected worktree path: ../<repo-name>-wt/<repo-name>-wt-<idea-name>
         parent_dir = os.path.dirname(tmpdir)
-        expected_worktree = os.path.join(parent_dir, f"{repo_name}-wt-test-feature")
+        expected_worktree = os.path.join(
+            parent_dir, f"{repo_name}-wt", f"{repo_name}-wt-test-feature",
+        )
 
         result = run_script(idea_dir, cwd=tmpdir, setup_only=True)
 

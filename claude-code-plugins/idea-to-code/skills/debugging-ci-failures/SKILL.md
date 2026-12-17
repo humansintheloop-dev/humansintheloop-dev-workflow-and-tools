@@ -12,12 +12,18 @@ This skill covers two scenarios: watching a CI build to completion after a push,
 Follow these steps in order:
 
 1. **Detect the CI system** the project uses (see "Detect CI system" below).
-2. **Phase 0: Watch the build** — poll until the build completes. If it succeeds, you're done.
+2. **Phase 0: Watch the build** — watch it in the background until it completes. If it succeeds, you're done.
 3. **Phase 1: Gather evidence** (only if the build failed) — collect the failed job summary, download test artifacts, and read `TEST-*.xml` files for the full stack trace and container logs.
 4. **Phase 2: Analyze evidence** — identify the command that failed and its environment, then the root cause (not the symptom), determine whether the failure is related to your changes, and fix the root cause.
 5. **Verify the fix** by running the same command that failed in CI.
 
 Phases 0 and 1 have CI-specific commands — see the "GitHub Actions" and "CircleCI" sections below. Phase 2 is CI-agnostic.
+
+## Watch builds in the background
+
+Start the watch as soon as a push or merge triggers CI, without being asked. Run it with the Bash tool's `run_in_background: true` and carry on; you are notified when it exits. Never watch in the foreground or in a polling loop: that blocks the conversation for the length of the build. Chris rejected a foreground `gh run watch` after the merge of isolarium PR #7, "EC2 Isolation Type", and asked "Why do you not know to monitor builds in the background?" (2026-12-17).
+
+Make the background command's exit code report the build's outcome. A command that runs `gh run view` after `gh run watch` exits with `gh run view`'s code, 0, even when the build failed.
 
 ## Detect CI system
 
@@ -33,17 +39,20 @@ Use the `gh` CLI (no caching issues).
 
 ### Phase 0: Watch a build
 
-Poll for the latest run on the branch:
+Find the latest run on the branch:
 ```bash
 gh run list --branch <branch> --limit 1 --json status,conclusion,databaseId,name
 ```
 
-Then poll the specific run until it completes:
+Then watch it in the background (`run_in_background: true`). `--exit-status` makes the command exit non-zero when the run fails:
 ```bash
-gh run view <run-id> --json status,conclusion,jobs
+gh run watch <run-id> --exit-status > /dev/null
 ```
 
-Repeat every 10-15 seconds until `status` is `completed`. Then check `conclusion` for `success` or `failure`.
+When notified, check the jobs' conclusions:
+```bash
+gh run view <run-id> --json conclusion,jobs --jq '{conclusion, jobs: [.jobs[] | {name, conclusion}]}'
+```
 
 If the build failed, proceed to Phase 1.
 
@@ -80,7 +89,7 @@ The project slug has the form `gh/<org>/<repo>` (e.g., `gh/eventuate-foundation/
 
 ### Phase 0: Watch a build
 
-`circleci run watch` blocks until the run reaches a terminal state and its exit code reflects the outcome:
+`circleci run watch` blocks until the run reaches a terminal state, so run it in the background (`run_in_background: true`). Its exit code reflects the outcome:
 - `0` — all workflows succeeded
 - `1` — one or more workflows failed
 - `6` — cancelled

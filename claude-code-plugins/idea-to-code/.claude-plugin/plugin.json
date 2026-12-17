@@ -1,12 +1,12 @@
 {
   "name": "idea-to-code",
-  "version": "1.0.20260911200121",
-  "description": "Skills, slash commands and hooks for the Humans-in-the-Loop idea-to-code workflow. Use with the workflow scripts at https://github.com/chrisrichardson/genai-development-workflow",
+  "version": "1.0.20261025174555",
+  "description": "Skills, slash commands and hooks for the Humans-in-the-Loop idea-to-code workflow. Use with the workflow scripts at https://github.com/humansintheloop-dev/humansintheloop-dev-workflow-and-tools",
   "author": {
     "name": "Chris Richardson",
     "email": "crichardson@eventuate.io"
   },
-  "repository": "https://github.com/chrisrichardson/genai-development-workflow",
+  "repository": "https://github.com/humansintheloop-dev/humansintheloop-dev-workflow-and-tools",
   "license": "Apache License, Version 2.0",
   "keywords": ["workflow", "planning", "implementation", "tdd", "steel-thread"],
   "commands": [
